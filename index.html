@@ -149,6 +149,16 @@ nav .fab:active{transform:scale(.93)}
 .picks button{width:44px;height:44px;border-radius:14px;background:var(--soft);font-size:22px;border:2px solid transparent}
 .picks button.sel{border-color:var(--g2);background:#e6f8f0}
 .picks.col2 button{border-radius:50%;width:34px;height:34px}
+.epick{display:none;background:var(--soft);border-radius:16px;margin-top:10px;padding:8px}
+.epick.on{display:block}
+.etabs{display:flex;gap:4px;overflow-x:auto;margin-bottom:6px;scrollbar-width:none}
+.etabs::-webkit-scrollbar{display:none}
+.etabs button{flex:none;width:38px;height:38px;border-radius:11px;font-size:20px;opacity:.5}
+.etabs button.on{opacity:1;background:#fff}
+.egrid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;max-height:200px;overflow-y:auto}
+.egrid button{height:44px;border-radius:10px;font-size:26px}
+.egrid button:active{background:#fff}
+.picks button svg{display:block;margin:auto}
 .cats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 .cats button{padding:9px 13px;border-radius:999px;background:var(--soft);font-size:14px;font-weight:650;border:2px solid transparent}
 .cats button.sel{border-color:var(--g2);background:#e6f8f0}
@@ -181,7 +191,17 @@ const CATS = [
   { id: 'fun', name: 'Fun', emoji: '🎮', bg: '#e4f8ee' },
   { id: 'other', name: 'Other', emoji: '✨', bg: '#f1f1f1' }
 ];
-const EM_RE = /^(?:\p{Regional_Indicator}{2}|[#*0-9]️?⃣|\p{Extended_Pictographic}(?:️|\p{Emoji_Modifier})?(?:‍\p{Extended_Pictographic}(?:️|\p{Emoji_Modifier})?)*)/u;
+const SMILE_SVG = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12.5A8.5 8.5 0 1 1 11.5 4"/><circle cx="8.6" cy="10.6" r=".7" fill="currentColor"/><circle cx="14.4" cy="10.6" r=".7" fill="currentColor"/><path d="M8 14.4c1 1.5 2.4 2.2 4 2.2s3-.7 4-2.2"/><circle cx="18.5" cy="5.5" r="3.5"/><path d="M18.5 3.9v3.2M16.9 5.5h3.2"/></svg>';
+const EMOJI_TABS = [
+  { icon: '😀', name: 'Smileys', list: '😀 😃 😄 😁 😆 😅 😂 🤣 😊 😇 🙂 😉 😍 🥰 😘 😎 🤩 🥳 😏 😌 😴 🤔 🤑 😤 😭 😱 🥶 🥵 🤯 🤠 🤓 😈 👻 💀 👽 🤖 💩 🎃' },
+  { icon: '👍', name: 'People', list: '👍 👎 👏 🙌 🙏 💪 ✌️ 🤞 👌 🤝 👋 👀 🧠 👶 👧 👦 👩 👨 👵 👴 👪 💃 🕺 👑 🎓' },
+  { icon: '🐶', name: 'Nature', list: '🐶 🐱 🐭 🐹 🐰 🦊 🐻 🐼 🐨 🐯 🦁 🐮 🐷 🐸 🐵 🐔 🐧 🐦 🦆 🦉 🐴 🦄 🐝 🦋 🐢 🐍 🐙 🐬 🐳 🦈 🌸 🌹 🌻 🌲 🌴 🍀 🌈 ☀️ 🌙 ⭐ ❄️ 🔥 🌊' },
+  { icon: '🍔', name: 'Food', list: '🍎 🍌 🍇 🍓 🍉 🍑 🍍 🥑 🌽 🥕 🍞 🧀 🥚 🍳 🥓 🍔 🍟 🍕 🌭 🌮 🌯 🍝 🍣 🍜 🍩 🍪 🎂 🍰 🍫 🍿 ☕ 🍵 🥤 🍺 🍷 🍹' },
+  { icon: '⚽', name: 'Activities', list: '⚽ 🏀 🏈 ⚾ 🎾 🏐 🏓 🎱 🥊 🏆 🥇 🎯 🎮 🎲 🎸 🎹 🎧 🎤 🎬 🎨 📚 🏋️ 🚴 🏊 ⛷️ 🏄 🧘 🎉 🎈' },
+  { icon: '🚗', name: 'Travel', list: '🚗 🚕 🚙 🚌 🚓 🚑 🚒 🚚 🚜 🏍️ 🚲 🛵 ✈️ 🚁 🚀 🚢 ⛵ 🚂 🏠 🏡 🏢 🏫 🏥 🏖️ 🏝️ ⛰️ 🗽 🗼 🏰 🌍' },
+  { icon: '💡', name: 'Objects', list: '💵 💰 💳 💎 🪙 📱 💻 🖥️ ⌚ 📷 🔑 🔒 💡 🔧 🔨 🧰 🛠️ 🧹 🧺 🛒 🛍️ 🎁 📦 📌 ✏️ 📝 📅 ⏰ 🩺 💊 🛟 💍 👟 👕 👜' },
+  { icon: '❤️', name: 'Symbols', list: '❤️ 🧡 💛 💚 💙 💜 🖤 🤍 💯 ✅ ❌ ✨ 💥 💫 🔔 🎵 ➕ ➖ ♻️ ⚡ 🏁 🚩 🆘 🆕 🔝 ❓ ❗' }
+];
 const catOf = id => CATS.find(c => c.id === id) || CATS[CATS.length - 1];
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -494,22 +514,28 @@ function sectionForm(s, title, okLabel, onSave) {
   openSheet(`<h2>${title}</h2>
     <div class="field"><label>Name</label><input id="name" placeholder="e.g. Vacation, Emergency" maxlength="22" value="${s ? esc(s.name) : ''}"></div>
     <div class="field"><label>Goal (optional)</label><div class="money"><b style="font-size:20px">$</b><input id="goal" inputmode="decimal" placeholder="0.00" style="font-size:20px;padding:14px 14px 14px 32px" value="${s && s.goal ? (s.goal / 100).toFixed(2) : ''}"></div></div>
-    <div class="field"><label>Icon</label><div class="picks" id="em">${EMOJIS.map(e => `<button class="${e === emoji ? 'sel' : ''}" data-v="${e}">${e}</button>`).join('')}<button class="${custom ? 'sel' : ''}" id="emx" aria-label="Pick any emoji">${custom ? emoji : '😀'}</button></div>
-      <input id="emin" placeholder="Pick any emoji from your keyboard" autocomplete="off" style="display:none;font-size:22px;margin-top:10px"></div>
+    <div class="field"><label>Icon</label><div class="picks" id="em">${EMOJIS.map(e => `<button class="${e === emoji ? 'sel' : ''}" data-v="${e}">${e}</button>`).join('')}<button class="${custom ? 'sel' : ''}" id="emx" aria-label="Pick any emoji">${custom ? emoji : SMILE_SVG}</button></div>
+      <div class="epick" id="epick"><div class="etabs" id="etabs"></div><div class="egrid" id="egrid"></div></div></div>
     <div class="field"><label>Color</label><div class="picks col2" id="co">${COLORS.map(c => `<button class="${c === color ? 'sel' : ''}" data-v="${c}" style="background:${c}"></button>`).join('')}</div></div>
     <button class="btn" id="ok">${okLabel}</button>
     ${s ? '<button class="btn danger" id="del" style="margin-top:10px">Delete section</button>' : ''}`, b => {
     const pick = (id, set) => b.querySelectorAll(`#${id} button[data-v]`).forEach(x => x.onclick = () => {
       b.querySelectorAll(`#${id} button`).forEach(y => y.classList.remove('sel')); x.classList.add('sel'); set(x.dataset.v); });
     pick('em', v => emoji = v); pick('co', v => color = v);
-    const emx = $('#emx'), emin = $('#emin');
-    emx.onclick = () => { emin.style.display = 'block'; emin.value = ''; emin.focus(); };
-    emin.oninput = () => {
-      const m = EM_RE.exec(emin.value.trim());
-      if (!m) { emin.value = ''; return; }
-      emoji = m[0]; emin.value = emoji; emx.textContent = emoji;
-      b.querySelectorAll('#em button').forEach(y => y.classList.remove('sel')); emx.classList.add('sel');
+    const emx = $('#emx'), pickr = $('#epick'), tabs = $('#etabs'), grid = $('#egrid');
+    const showTab = i => {
+      tabs.innerHTML = EMOJI_TABS.map((t, k) => `<button class="${k === i ? 'on' : ''}" data-i="${k}" aria-label="${t.name}">${t.icon}</button>`).join('');
+      grid.innerHTML = EMOJI_TABS[i].list.split(' ').map(e => `<button data-e="${e}">${e}</button>`).join('');
+      grid.scrollTop = 0;
     };
+    tabs.onclick = ev => { const t = ev.target.closest('[data-i]'); if (t) showTab(+t.dataset.i); };
+    grid.onclick = ev => {
+      const t = ev.target.closest('[data-e]'); if (!t) return;
+      emoji = t.dataset.e; emx.textContent = emoji;
+      b.querySelectorAll('#em button').forEach(y => y.classList.remove('sel')); emx.classList.add('sel');
+      pickr.classList.remove('on');
+    };
+    emx.onclick = () => { if (pickr.classList.toggle('on')) { showTab(0); if (pickr.scrollIntoView) pickr.scrollIntoView({ block: 'nearest' }); } };
     $('#ok').onclick = () => finish(onSave($('#name').value, emoji, color, parseCents($('#goal').value)));
     if (s) $('#del').onclick = () => openSheet(`<h2>Delete “${esc(s.name)}”?</h2>
       <p style="color:var(--muted);margin:0 0 16px;line-height:1.5">${s.balance > 0 ? `The ${fmt(s.balance)} inside will go back to your cash balance.` : 'This section is empty.'}</p>
