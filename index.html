@@ -338,9 +338,9 @@ function viewHome() {
     <button class="hello" data-do="name">${S.name ? 'Hello, ' + esc(S.name) : 'Hello there'}<small>Welcome to Trackora</small></button>
   </div>
   <div class="hero">
-    <div class="lbl">Total cash</div>
-    <div class="big">${fmt(S.main + inSections())}</div>
-    <div class="chips"><span class="chip2">Balance ${fmt(S.main)}</span><span class="chip2">In sections ${fmt(inSections())}</span></div>
+    <div class="lbl">Balance</div>
+    <div class="big">${fmt(S.main)}</div>
+    <div class="chips"><span class="chip2">In sections ${fmt(inSections())}</span></div>
   </div>
   <div class="gray">
     <div class="shead"><span class="lbl">Savings</span><button class="link" data-tab="sections">See all</button></div>
