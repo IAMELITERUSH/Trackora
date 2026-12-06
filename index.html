@@ -217,9 +217,12 @@ const inSections = () => S.sections.reduce((a, s) => a + s.balance, 0);
 const goalsTotal = () => S.sections.reduce((a, s) => a + (s.goal || 0), 0);
 function log(t) { S.tx.unshift(Object.assign({ id: uid(), date: new Date().toISOString() }, t)); S.tx = S.tx.slice(0, 500); save(); }
 
-function addMoney(c, note) {
+function addMoney(c, note, target) {
   if (!c) return 'Enter an amount';
-  S.main += c; log({ type: 'add', amount: c, note }); return '';
+  target = target || 'main';
+  if (target !== 'main' && !sec(target)) return 'That section no longer exists';
+  setBal(target, getBal(target) + c);
+  log({ type: 'add', amount: c, note, toId: target, to: nameOf(target) }); return '';
 }
 function removeMoney(c, note, cat) {
   if (!c) return 'Enter an amount';
@@ -251,8 +254,8 @@ function removeSection(id) {
   if (s.balance > 0) { S.main += s.balance; log({ type: 'transfer', amount: s.balance, from: s.name, to: 'Cash balance', fromId: id, toId: 'main' }); }
   S.sections = S.sections.filter(x => x.id !== id); save();
 }
-const secTx = s => S.tx.filter(t => t.type === 'transfer' &&
-  (t.fromId === s.id || t.toId === s.id || (!t.fromId && !t.toId && (t.from === s.name || t.to === s.name))));
+const secTx = s => S.tx.filter(t => (t.type === 'add' && t.toId === s.id) || (t.type === 'transfer' &&
+  (t.fromId === s.id || t.toId === s.id || (!t.fromId && !t.toId && (t.from === s.name || t.to === s.name)))));
 
 /* ---------- stats helpers ---------- */
 function buckets(p) {
@@ -307,7 +310,7 @@ function timeLabel(iso) { return new Date(iso).toLocaleTimeString('en-US', { hou
 
 function txRow(t, ctx) {
   let ic, bg, title, sub, amt, cls = '';
-  if (t.type === 'add') { ic = '↓'; bg = '#dff5ec'; title = t.note ? esc(t.note) : 'Money added'; sub = 'Cash balance'; amt = '+' + fmt(t.amount); cls = 'pos'; }
+  if (t.type === 'add') { ic = '↓'; bg = '#dff5ec'; title = t.note ? esc(t.note) : 'Money added'; sub = (t.toId && t.toId !== 'main' && t.to) ? esc(t.to) : 'Cash balance'; amt = '+' + fmt(t.amount); cls = 'pos'; }
   else if (t.type === 'remove') { const c = catOf(t.cat); ic = c.emoji; bg = c.bg; title = t.note ? esc(t.note) : c.name; sub = c.name; amt = '−' + fmt(t.amount); }
   else {
     ic = '⇄'; bg = '#e8ecff'; title = esc(t.from) + ' → ' + esc(t.to); sub = 'Transfer'; amt = fmt(t.amount);
@@ -407,6 +410,7 @@ function viewDetail() {
   <div class="dbtns">
     <button class="dbtn" data-topup="${s.id}"><b>↓</b>Top up</button>
     <button class="dbtn" data-withdraw="${s.id}"><b>↑</b>Withdraw</button>
+    <button class="dbtn" style="grid-column:1/-1" data-addto="${s.id}"><b>＋</b>Add new money here</button>
   </div>
   <div class="panel" style="margin-top:0">
     <div class="grab"></div>
@@ -440,13 +444,17 @@ function sheetQuick() {
     b.querySelectorAll('[data-q]').forEach(x => x.onclick = () => go[x.dataset.q]());
   });
 }
-function sheetAdd() {
+function sheetAdd(target) {
+  target = target || 'main';
+  if (target !== 'main' && !sec(target)) target = 'main';
+  const opts = [{ id: 'main' }, ...S.sections].map(p => `<option value="${p.id}" ${p.id === target ? 'selected' : ''}>${esc(nameOf(p.id))} · ${fmt(getBal(p.id))}</option>`).join('');
   openSheet(`<h2>Add money</h2>${moneyField('Amount')}
     <div class="quick">${[5, 10, 20, 50, 100].map(n => `<button data-q="${n}">$${n}</button>`).join('')}</div>
+    <div class="field"><label>Add to</label><select id="to">${opts}</select></div>
     <div class="field"><label>Note (optional)</label><input id="note" placeholder="e.g. Paycheck, gift" maxlength="40"></div>
-    <button class="btn" id="ok">Add to balance</button>`, b => {
+    <button class="btn" id="ok">Add money</button>`, b => {
     b.querySelectorAll('[data-q]').forEach(x => x.onclick = () => { $('#amt').value = x.dataset.q; });
-    $('#ok').onclick = () => finish(addMoney(parseCents($('#amt').value), $('#note').value.trim()));
+    $('#ok').onclick = () => finish(addMoney(parseCents($('#amt').value), $('#note').value.trim(), $('#to').value));
   });
   focusAmt();
 }
@@ -520,7 +528,7 @@ function sheetReset() {
 /* ---------- events ---------- */
 const DO = { quick: sheetQuick, add: sheetAdd, remove: sheetRemove, move: () => sheetMove(), newsec: sheetNewSection, name: sheetName, reset: sheetReset };
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-tab],[data-do],[data-sec],[data-back],[data-edit],[data-topup],[data-withdraw],[data-period],[data-sel]');
+  const t = e.target.closest('[data-tab],[data-do],[data-sec],[data-back],[data-edit],[data-topup],[data-withdraw],[data-addto],[data-period],[data-sel]');
   if (!t) return;
   const d = t.dataset;
   if (d.tab) { view = { tab: d.tab, sec: null }; render(); window.scrollTo(0, 0); }
@@ -529,6 +537,7 @@ document.addEventListener('click', e => {
   else if (d.edit) sheetEditSection(d.edit);
   else if (d.topup) sheetMove('main', d.topup);
   else if (d.withdraw) sheetMove(d.withdraw, 'main');
+  else if (d.addto) sheetAdd(d.addto);
   else if (d.period) { statsP = d.period; statsSel = null; render(); }
   else if (d.sel !== undefined) { statsSel = +d.sel; render(); }
   else if (d.do && DO[d.do]) DO[d.do]();
