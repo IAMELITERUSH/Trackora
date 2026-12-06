@@ -9,11 +9,13 @@ Trackora is a single-page web app built for phones. No accounts, no bank connect
 ## Features
 
 - **Cash balance**: add money (with quick $5 / $10 / $20 / $50 / $100 buttons) or remove it, each with an optional note. You can't remove more than you have.
-- **Custom sections**: create sections like Savings, Vacation or Emergency, each with its own name, icon and color. Delete any section; its money returns to your cash balance.
+- **Custom sections**: create sections like Savings, Vacation or Emergency, each with its own name, icon, color and optional goal. A progress ring shows how close you are. Delete any section; its money returns to your cash balance.
+- **Section pages**: tap a section for its own page with Top up and Withdraw buttons and its history.
+- **Statistics**: switch between week, month and quarter to see money in and out as bar charts, plus your top 3 spending categories.
 - **Move money**: take money out of your cash balance into a section, back out again, or between two sections.
 - **Activity history**: every add, remove and transfer is logged with a date and amount.
 - **Totals at a glance**: the home screen shows your cash balance, the amount set aside in sections, and the grand total.
-- **Mobile-first design**: dark theme, smooth bottom sheets, and a bottom tab bar. On iPhone, use Share → Add to Home Screen to run it like an app.
+- **Mobile-first design**: clean light theme, smooth bottom sheets, and a bottom tab bar with a quick-action button. On iPhone, use Share → Add to Home Screen to run it like an app.
 
 ## How your data is stored
 
