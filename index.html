@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta property="og:title" content="Trackora">
-<meta property="og:description" content="A simple, modern cash tracker with custom savings sections.">
+<meta property="og:description" content="A simple, modern cash tracker with custom sections.">
 <meta property="og:image" content="icon-512.png">
 <title>Trackora</title>
 <style>
@@ -50,7 +50,7 @@ h1{font-size:22px;margin:0;font-weight:750;letter-spacing:-.01em}
 .big{font-size:36px;font-weight:800;letter-spacing:-.03em;margin:4px 0 12px;font-variant-numeric:tabular-nums}
 .bars i{display:block;width:5px;border-radius:3px}
 
-/* savings block */
+/* sections block */
 .gray{background:var(--soft);margin:0 -18px;padding:18px 18px 22px;border-radius:28px}
 .shead{display:flex;justify-content:space-between;align-items:center}
 .link{color:var(--g);font-size:13.5px;font-weight:650}
@@ -343,7 +343,7 @@ function viewHome() {
     <div class="chips"><span class="chip2">In sections ${fmt(inSections())}</span></div>
   </div>
   <div class="gray">
-    <div class="shead"><span class="lbl">Savings</span><button class="link" data-tab="sections">See all</button></div>
+    <div class="shead"><span class="lbl">Sections</span><button class="link" data-tab="sections">See all</button></div>
     <div class="samt">${fmt(inSections())}${gt ? ' <small>out of ' + fmt(gt) + '</small>' : ''}</div>
     <div class="srow">${circles}</div>
   </div>
@@ -435,7 +435,7 @@ function sheetQuick() {
     <button class="qrow" data-q="add"><div class="sq" style="background:#dff5ec;color:var(--g)">＋</div><div>Add money<small>Put cash into your balance</small></div></button>
     <button class="qrow" data-q="remove"><div class="sq" style="background:#fdecec;color:var(--red)">－</div><div>Remove money<small>Spend or take out cash</small></div></button>
     <button class="qrow" data-q="move"><div class="sq" style="background:#e8ecff;color:#4f46e5">⇄</div><div>Move money<small>Between balance and sections</small></div></button>
-    <button class="qrow" data-q="newsec"><div class="sq" style="background:#fff2c9">🐷</div><div>New section<small>Savings, trips, goals</small></div></button>`, b => {
+    <button class="qrow" data-q="newsec"><div class="sq" style="background:#fff2c9">🐷</div><div>New section<small>Trips, bills, goals, anything</small></div></button>`, b => {
     const go = { add: sheetAdd, remove: sheetRemove, move: () => sheetMove(), newsec: sheetNewSection };
     b.querySelectorAll('[data-q]').forEach(x => x.onclick = () => go[x.dataset.q]());
   });
