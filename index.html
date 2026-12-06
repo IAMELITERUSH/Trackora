@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0f1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Trackora">
+<title>Trackora</title>
+<style>
+:root{
+  --bg:#0b0f1a;--card:rgba(255,255,255,.06);--line:rgba(255,255,255,.09);
+  --text:#f4f6fb;--muted:#8d95aa;--green:#34d399;--red:#fb7185;--accent:#6ee7b7;
+  --r:22px;--safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif}
+body{min-height:100vh;background:
+  radial-gradient(900px 500px at 85% -10%,rgba(52,211,153,.18),transparent 60%),
+  radial-gradient(700px 500px at -10% 10%,rgba(99,102,241,.20),transparent 60%),var(--bg)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+#app{max-width:520px;margin:0 auto;padding:calc(var(--safe-t) + 22px) 18px calc(110px + var(--safe-b))}
+h1{font-size:28px;margin:0;letter-spacing:-.02em}
+.sub{color:var(--muted);font-size:14px;margin-top:2px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.logo{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-size:20px;
+  background:linear-gradient(135deg,#34d399,#6366f1);box-shadow:0 8px 24px rgba(52,211,153,.25)}
+
+.hero{position:relative;overflow:hidden;border-radius:28px;padding:26px 24px;
+  background:linear-gradient(135deg,#0f766e 0%,#047857 40%,#4338ca 120%);
+  box-shadow:0 20px 50px rgba(4,120,87,.28),inset 0 1px 0 rgba(255,255,255,.2)}
+.hero::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.22),transparent 70%)}
+.hero .label{font-size:13px;opacity:.8;letter-spacing:.08em;text-transform:uppercase}
+.hero .amount{font-size:46px;font-weight:700;letter-spacing:-.03em;margin:6px 0 16px;font-variant-numeric:tabular-nums}
+.hero .row{display:flex;gap:10px;flex-wrap:wrap}
+.pill{background:rgba(255,255,255,.16);backdrop-filter:blur(6px);padding:7px 12px;border-radius:999px;font-size:13px}
+
+.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0 26px}
+.act{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 8px;
+  display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px;font-weight:600;transition:.15s}
+.act:active{transform:scale(.96);background:rgba(255,255,255,.1)}
+.act i{font-style:normal;width:40px;height:40px;border-radius:14px;display:grid;place-items:center;font-size:20px}
+.act.add i{background:rgba(52,211,153,.18)}.act.rem i{background:rgba(251,113,133,.18)}.act.mov i{background:rgba(129,140,248,.2)}
+
+.sec-title{display:flex;justify-content:space-between;align-items:center;margin:6px 2px 12px;font-size:17px;font-weight:650}
+.link{color:var(--accent);font-size:14px;font-weight:600}
+.scroller{display:flex;gap:12px;overflow-x:auto;margin:0 -18px 26px;padding:0 18px 4px;scrollbar-width:none}
+.scroller::-webkit-scrollbar{display:none}
+.chip{flex:0 0 150px;border-radius:20px;padding:16px;text-align:left;border:1px solid var(--line);background:var(--card);position:relative;overflow:hidden}
+.chip .em{font-size:24px}.chip .nm{margin-top:10px;font-size:14px;color:var(--muted)}
+.chip .bal{font-size:20px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
+.glow{position:absolute;inset:auto -20px -30px auto;width:90px;height:90px;border-radius:50%;opacity:.35;filter:blur(24px)}
+
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid .chip{flex:none;min-height:130px}
+.new{display:grid;place-items:center;border:1.5px dashed rgba(255,255,255,.2);background:transparent;color:var(--muted);font-weight:600}
+.new span{font-size:28px;display:block;margin-bottom:4px}
+
+.list{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.item{display:flex;align-items:center;gap:12px;padding:14px 16px}
+.item+.item{border-top:1px solid var(--line)}
+.ic{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;font-size:18px;flex:none}
+.ic.add{background:rgba(52,211,153,.16)}.ic.remove{background:rgba(251,113,133,.16)}.ic.transfer{background:rgba(129,140,248,.18)}
+.item .mid{flex:1;min-width:0}.item .t{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .d{color:var(--muted);font-size:12.5px;margin-top:2px}
+.item .v{font-weight:650;font-variant-numeric:tabular-nums}
+.pos{color:var(--green)}.neg{color:var(--red)}.neu{color:#a5b4fc}
+.empty{padding:28px 16px;text-align:center;color:var(--muted);font-size:14px}
+
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;padding:0 18px calc(14px + var(--safe-b));pointer-events:none}
+nav .bar{pointer-events:auto;width:100%;max-width:420px;display:flex;background:rgba(18,22,36,.82);backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:26px;padding:6px;box-shadow:0 14px 40px rgba(0,0,0,.45)}
+nav button{flex:1;padding:10px 0 8px;border-radius:20px;color:var(--muted);font-size:11.5px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:4px}
+nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:#0b0f1a;background:linear-gradient(135deg,#6ee7b7,#a5b4fc)}
+
+#ov{position:fixed;inset:0;background:rgba(3,5,12,.6);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:.22s;z-index:20}
+#ov.on{opacity:1;pointer-events:auto}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;max-width:520px;margin:0 auto;background:#131827;border:1px solid var(--line);
+  border-radius:28px 28px 0 0;padding:10px 20px calc(24px + var(--safe-b));transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);max-height:90vh;overflow:auto}
+#sheet.on{transform:none}
+.grab{width:40px;height:4px;border-radius:4px;background:rgba(255,255,255,.2);margin:0 auto 14px}
+#sheet h2{margin:0 0 14px;font-size:20px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.07em}
+.field input,.field select{width:100%;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:14px;padding:14px;color:var(--text);font:inherit;font-size:16px;outline:none}
+.field input:focus,.field select:focus{border-color:var(--accent)}
+.field select option{background:#131827}
+.money{position:relative}.money b{position:absolute;left:16px;top:50%;transform:translateY(-50%);font-size:28px;color:var(--muted)}
+.money input{font-size:34px;font-weight:700;padding:14px 14px 14px 40px}
+.btn{width:100%;padding:16px;border-radius:16px;font-weight:700;font-size:16px;background:linear-gradient(135deg,#34d399,#6ee7b7);color:#06281d;margin-top:4px}
+.btn.red{background:linear-gradient(135deg,#fb7185,#fda4af);color:#3b0714}
+.btn.ghost{background:rgba(255,255,255,.08);color:var(--text)}
+.btn.danger{background:rgba(251,113,133,.14);color:var(--red)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.quick{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.quick button{padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.07);font-size:14px;font-weight:600}
+.picks{display:flex;gap:8px;flex-wrap:wrap}
+.picks button{width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.06);font-size:22px;border:2px solid transparent}
+.picks button.sel{border-color:var(--accent);background:rgba(110,231,183,.12)}
+.picks.col button{border-radius:50%;width:34px;height:34px}
+.big{text-align:center;padding:4px 0 16px}.big .em{font-size:44px}.big .n{font-size:30px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums}
+.big .s{color:var(--muted);font-size:14px}
+#toast{position:fixed;left:50%;top:calc(var(--safe-t) + 14px);transform:translate(-50%,-140%);background:#2a1a22;border:1px solid rgba(251,113,133,.5);color:#fecdd3;
+  padding:12px 18px;border-radius:14px;z-index:40;transition:.3s;font-size:14px;font-weight:600;max-width:90%}
+#toast.on{transform:translate(-50%,0)}
+.foot{text-align:center;margin-top:26px}.foot button{color:var(--muted);font-size:13px;text-decoration:underline}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<nav><div class="bar" id="tabs"></div></nav>
+<div id="ov"></div>
+<div id="sheet" role="dialog" aria-modal="true"><div class="grab"></div><div id="sheetBody"></div></div>
+<div id="toast"></div>
+
+<script>
+const KEY = 'stash.v1';
+const EMOJIS = ['🐷','🏖️','🚗','🏠','🎁','🎓','🛟','💍','✈️','🎮','👶','🛍️'];
+const COLORS = ['#34d399','#60a5fa','#a78bfa','#f472b6','#fbbf24','#fb7185','#2dd4bf','#f97316'];
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Math.random().toString(36).slice(2, 10);
+const usd = new Intl.NumberFormat('en-US', {style:'currency', currency:'USD'});
+const fmt = c => usd.format(c / 100);
+
+function load() {
+  try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && Array.isArray(d.sections) && Array.isArray(d.tx)) return d; } catch (e) {}
+  return { main: 0, sections: [{ id: uid(), name: 'Savings', emoji: '🐷', color: '#34d399', balance: 0 }], tx: [] };
+}
+let S = load();
+let tab = 'home';
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+/* ---------- money logic (all amounts are integer cents) ---------- */
+function parseCents(v) {
+  const n = Math.round(parseFloat(String(v).replace(/[^0-9.]/g, '')) * 100);
+  return Number.isFinite(n) && n > 0 ? n : 0;
+}
+const sec = id => S.sections.find(s => s.id === id);
+const nameOf = id => id === 'main' ? 'Cash balance' : (sec(id) ? sec(id).name : 'Section');
+const getBal = id => id === 'main' ? S.main : sec(id).balance;
+function setBal(id, c) { if (id === 'main') S.main = c; else sec(id).balance = c; }
+const inSections = () => S.sections.reduce((a, s) => a + s.balance, 0);
+function log(t) { S.tx.unshift(Object.assign({ id: uid(), date: new Date().toISOString() }, t)); S.tx = S.tx.slice(0, 500); save(); }
+
+function addMoney(c, note) {
+  if (!c) return 'Enter an amount';
+  S.main += c; log({ type: 'add', amount: c, note }); return '';
+}
+function removeMoney(c, note) {
+  if (!c) return 'Enter an amount';
+  if (c > S.main) return 'Not enough in your cash balance';
+  S.main -= c; log({ type: 'remove', amount: c, note }); return '';
+}
+function move(from, to, c) {
+  if (!c) return 'Enter an amount';
+  if (from === to) return 'Pick two different places';
+  if (c > getBal(from)) return 'Not enough in ' + nameOf(from);
+  setBal(from, getBal(from) - c); setBal(to, getBal(to) + c);
+  log({ type: 'transfer', amount: c, from: nameOf(from), to: nameOf(to) }); return '';
+}
+function addSection(name, emoji, color) {
+  name = name.trim();
+  if (!name) return 'Give your section a name';
+  if (S.sections.some(s => s.name.toLowerCase() === name.toLowerCase())) return 'You already have a section with that name';
+  S.sections.push({ id: uid(), name, emoji, color, balance: 0 }); save(); return '';
+}
+function removeSection(id) {
+  const s = sec(id); if (!s) return;
+  if (s.balance > 0) { S.main += s.balance; log({ type: 'transfer', amount: s.balance, from: s.name, to: 'Cash balance' }); }
+  S.sections = S.sections.filter(x => x.id !== id); save();
+}
+
+/* ---------- UI helpers ---------- */
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2400); }
+function openSheet(html, bind) { $('#sheetBody').innerHTML = html; $('#ov').classList.add('on'); $('#sheet').classList.add('on'); if (bind) bind($('#sheetBody')); }
+function closeSheet() { $('#ov').classList.remove('on'); $('#sheet').classList.remove('on'); if (document.activeElement) document.activeElement.blur(); }
+$('#ov').onclick = closeSheet;
+function finish(err) { if (err) { toast(err); return false; } closeSheet(); render(); return true; }
+function when(iso) { return new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); }
+
+function txRow(t) {
+  const icon = t.type === 'add' ? '＋' : t.type === 'remove' ? '－' : '⇄';
+  const title = t.type === 'transfer' ? esc(t.from) + ' → ' + esc(t.to) : (t.note ? esc(t.note) : t.type === 'add' ? 'Money added' : 'Money removed');
+  const sign = t.type === 'add' ? '+' : t.type === 'remove' ? '−' : '';
+  const cls = t.type === 'add' ? 'pos' : t.type === 'remove' ? 'neg' : 'neu';
+  return `<div class="item"><div class="ic ${t.type}">${icon}</div><div class="mid"><div class="t">${title}</div><div class="d">${when(t.date)}</div></div><div class="v ${cls}">${sign}${fmt(t.amount)}</div></div>`;
+}
+const chip = s => `<button class="chip" data-sec="${s.id}"><div class="glow" style="background:${s.color}"></div><div class="em">${s.emoji}</div><div class="nm">${esc(s.name)}</div><div class="bal">${fmt(s.balance)}</div></button>`;
+
+/* ---------- views ---------- */
+function viewHome() {
+  const recent = S.tx.slice(0, 5);
+  return `
+  <div class="top"><div><h1>Trackora</h1><div class="sub">${new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}</div></div><div class="logo">💵</div></div>
+  <div class="hero">
+    <div class="label">Cash balance</div>
+    <div class="amount">${fmt(S.main)}</div>
+    <div class="row"><span class="pill">In sections ${fmt(inSections())}</span><span class="pill">Total ${fmt(S.main + inSections())}</span></div>
+  </div>
+  <div class="actions">
+    <button class="act add" data-do="add"><i>＋</i>Add</button>
+    <button class="act rem" data-do="remove"><i>－</i>Remove</button>
+    <button class="act mov" data-do="move"><i>⇄</i>Move</button>
+  </div>
+  <div class="sec-title">Sections <button class="link" data-tab="sections">See all</button></div>
+  <div class="scroller">${S.sections.map(chip).join('')}<button class="chip new" data-do="newsec"><div><span>＋</span>New</div></button></div>
+  <div class="sec-title">Recent activity <button class="link" data-tab="activity">See all</button></div>
+  <div class="list">${recent.length ? recent.map(txRow).join('') : '<div class="empty">No activity yet.<br>Tap Add to put some cash in.</div>'}</div>`;
+}
+function viewSections() {
+  return `
+  <div class="top"><div><h1>Sections</h1><div class="sub">${fmt(inSections())} set aside</div></div><div class="logo">🗂️</div></div>
+  <div class="grid">${S.sections.map(chip).join('')}<button class="chip new" data-do="newsec"><div><span>＋</span>New section</div></button></div>`;
+}
+function viewActivity() {
+  return `
+  <div class="top"><div><h1>Activity</h1><div class="sub">${S.tx.length} transaction${S.tx.length === 1 ? '' : 's'}</div></div><div class="logo">🧾</div></div>
+  <div class="list">${S.tx.length ? S.tx.map(txRow).join('') : '<div class="empty">Nothing here yet.</div>'}</div>
+  <div class="foot"><button data-do="reset">Reset everything</button></div>`;
+}
+const ICONS = {
+  home: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',
+  sections: '<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/>',
+  activity: '<path d="M4 6h16M4 12h16M4 18h10"/>'
+};
+function render() {
+  $('#app').innerHTML = tab === 'home' ? viewHome() : tab === 'sections' ? viewSections() : viewActivity();
+  $('#tabs').innerHTML = ['home', 'sections', 'activity'].map(t =>
+    `<button class="${t === tab ? 'on' : ''}" data-tab="${t}"><svg viewBox="0 0 24 24">${ICONS[t]}</svg>${t[0].toUpperCase() + t.slice(1)}</button>`).join('');
+}
+
+/* ---------- sheets ---------- */
+const moneyField = (label) => `<div class="field"><label>${label}</label><div class="money"><b>$</b><input id="amt" inputmode="decimal" placeholder="0.00" autocomplete="off"></div></div>`;
+function sheetAdd() {
+  openSheet(`<h2>Add money</h2>${moneyField('Amount')}
+    <div class="quick">${[5,10,20,50,100].map(n => `<button data-q="${n}">$${n}</button>`).join('')}</div>
+    <div class="field"><label>Note (optional)</label><input id="note" placeholder="e.g. Paycheck, gift" maxlength="40"></div>
+    <button class="btn" id="ok">Add to balance</button>`, b => {
+    b.querySelectorAll('[data-q]').forEach(x => x.onclick = () => { $('#amt').value = x.dataset.q; });
+    $('#ok').onclick = () => finish(addMoney(parseCents($('#amt').value), $('#note').value.trim()));
+  });
+  setTimeout(() => $('#amt') && $('#amt').focus(), 300);
+}
+function sheetRemove() {
+  openSheet(`<h2>Remove money</h2>${moneyField('Amount')}
+    <div class="quick"><button data-all>All ${fmt(S.main)}</button></div>
+    <div class="field"><label>Note (optional)</label><input id="note" placeholder="e.g. Groceries, lunch" maxlength="40"></div>
+    <button class="btn red" id="ok">Remove from balance</button>`, b => {
+    b.querySelector('[data-all]').onclick = () => { $('#amt').value = (S.main / 100).toFixed(2); };
+    $('#ok').onclick = () => finish(removeMoney(parseCents($('#amt').value), $('#note').value.trim()));
+  });
+  setTimeout(() => $('#amt') && $('#amt').focus(), 300);
+}
+function sheetMove(from = 'main', to) {
+  const places = [{ id: 'main' }, ...S.sections];
+  if (!to) to = (places.find(p => p.id !== from) || {}).id;
+  if (!to || S.sections.length === 0) { toast('Create a section first'); return; }
+  const opts = sel => places.map(p => `<option value="${p.id}" ${p.id === sel ? 'selected' : ''}>${esc(nameOf(p.id))} · ${fmt(getBal(p.id))}</option>`).join('');
+  openSheet(`<h2>Move money</h2>
+    <div class="field"><label>From</label><select id="from">${opts(from)}</select></div>
+    <div class="field"><label>To</label><select id="to">${opts(to)}</select></div>
+    ${moneyField('Amount')}
+    <div class="quick"><button data-all>Everything available</button></div>
+    <button class="btn" id="ok">Move</button>`, b => {
+    b.querySelector('[data-all]').onclick = () => { $('#amt').value = (getBal($('#from').value) / 100).toFixed(2); };
+    $('#ok').onclick = () => finish(move($('#from').value, $('#to').value, parseCents($('#amt').value)));
+  });
+}
+function sheetNewSection() {
+  let emoji = EMOJIS[0], color = COLORS[0];
+  openSheet(`<h2>New section</h2>
+    <div class="field"><label>Name</label><input id="name" placeholder="e.g. Vacation, Emergency" maxlength="22"></div>
+    <div class="field"><label>Icon</label><div class="picks" id="em">${EMOJIS.map((e, i) => `<button class="${i ? '' : 'sel'}" data-v="${e}">${e}</button>`).join('')}</div></div>
+    <div class="field"><label>Color</label><div class="picks col" id="co">${COLORS.map((c, i) => `<button class="${i ? '' : 'sel'}" data-v="${c}" style="background:${c}"></button>`).join('')}</div></div>
+    <button class="btn" id="ok">Create section</button>`, b => {
+    const pick = (id, set) => b.querySelectorAll(`#${id} button`).forEach(x => x.onclick = () => {
+      b.querySelectorAll(`#${id} button`).forEach(y => y.classList.remove('sel')); x.classList.add('sel'); set(x.dataset.v); });
+    pick('em', v => emoji = v); pick('co', v => color = v);
+    $('#ok').onclick = () => finish(addSection($('#name').value, emoji, color));
+  });
+}
+function sheetSection(id) {
+  const s = sec(id); if (!s) return;
+  openSheet(`<div class="big"><div class="em">${s.emoji}</div><div class="n">${fmt(s.balance)}</div><div class="s">${esc(s.name)}</div></div>
+    <div class="two"><button class="btn" id="in">Put money in</button><button class="btn ghost" id="out">Take money out</button></div>
+    <button class="btn danger" id="del" style="margin-top:10px">Delete section</button>`, () => {
+    $('#in').onclick = () => sheetMove('main', id);
+    $('#out').onclick = () => sheetMove(id, 'main');
+    $('#del').onclick = () => openSheet(`<h2>Delete “${esc(s.name)}”?</h2>
+      <p style="color:var(--muted);margin:0 0 16px;line-height:1.5">${s.balance > 0 ? `The ${fmt(s.balance)} inside will go back to your cash balance.` : 'This section is empty.'}</p>
+      <button class="btn danger" id="yes">Delete section</button><button class="btn ghost" id="no" style="margin-top:10px">Cancel</button>`, () => {
+      $('#yes').onclick = () => { removeSection(id); closeSheet(); render(); };
+      $('#no').onclick = closeSheet;
+    });
+  });
+}
+function sheetReset() {
+  openSheet(`<h2>Reset everything?</h2><p style="color:var(--muted);margin:0 0 16px;line-height:1.5">This erases your balance, sections and history on this device.</p>
+    <button class="btn danger" id="yes">Erase it all</button><button class="btn ghost" id="no" style="margin-top:10px">Cancel</button>`, () => {
+    $('#yes').onclick = () => { localStorage.removeItem(KEY); S = load(); closeSheet(); render(); };
+    $('#no').onclick = closeSheet;
+  });
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-tab],[data-do],[data-sec]'); if (!t) return;
+  if (t.dataset.tab) { tab = t.dataset.tab; render(); window.scrollTo(0, 0); }
+  else if (t.dataset.sec) sheetSection(t.dataset.sec);
+  else { const d = t.dataset.do; ({ add: sheetAdd, remove: sheetRemove, move: () => sheetMove(), newsec: sheetNewSection, reset: sheetReset })[d](); }
+});
+render();
+</script>
+</body>
+</html>
