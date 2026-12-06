@@ -23,28 +23,6 @@ Everything is saved in your browser's `localStorage` on the device you use. That
 
 Money is stored as whole cents internally, so there are no floating-point rounding errors.
 
-## Run it locally
-
-There's no build step. Open `index.html` in a browser, or serve the folder:
-
-```bash
-npx serve .
-```
-
-## Deploy
-
-### Vercel
-
-1. Push this repository to GitHub.
-2. In Vercel, choose **Add New → Project** and import the repository.
-3. Leave the framework as **Other** and the build settings empty, then deploy.
-
-Every push to the main branch will redeploy automatically.
-
-### Any static host
-
-Upload `index.html` to any static hosting service (Netlify, GitHub Pages, Cloudflare Pages, Neocities, and so on).
-
 ## Project structure
 
 ```
