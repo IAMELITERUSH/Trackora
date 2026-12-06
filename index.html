@@ -181,6 +181,7 @@ const CATS = [
   { id: 'fun', name: 'Fun', emoji: '🎮', bg: '#e4f8ee' },
   { id: 'other', name: 'Other', emoji: '✨', bg: '#f1f1f1' }
 ];
+const EM_RE = /^(?:\p{Regional_Indicator}{2}|[#*0-9]️?⃣|\p{Extended_Pictographic}(?:️|\p{Emoji_Modifier})?(?:‍\p{Extended_Pictographic}(?:️|\p{Emoji_Modifier})?)*)/u;
 const catOf = id => CATS.find(c => c.id === id) || CATS[CATS.length - 1];
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -489,16 +490,26 @@ function sheetMove(from = 'main', to) {
 }
 function sectionForm(s, title, okLabel, onSave) {
   let emoji = s ? s.emoji : EMOJIS[0], color = s ? s.color : COLORS[0];
+  const custom = !EMOJIS.includes(emoji);
   openSheet(`<h2>${title}</h2>
     <div class="field"><label>Name</label><input id="name" placeholder="e.g. Vacation, Emergency" maxlength="22" value="${s ? esc(s.name) : ''}"></div>
     <div class="field"><label>Goal (optional)</label><div class="money"><b style="font-size:20px">$</b><input id="goal" inputmode="decimal" placeholder="0.00" style="font-size:20px;padding:14px 14px 14px 32px" value="${s && s.goal ? (s.goal / 100).toFixed(2) : ''}"></div></div>
-    <div class="field"><label>Icon</label><div class="picks" id="em">${EMOJIS.map(e => `<button class="${e === emoji ? 'sel' : ''}" data-v="${e}">${e}</button>`).join('')}</div></div>
+    <div class="field"><label>Icon</label><div class="picks" id="em">${EMOJIS.map(e => `<button class="${e === emoji ? 'sel' : ''}" data-v="${e}">${e}</button>`).join('')}<button class="${custom ? 'sel' : ''}" id="emx" aria-label="Pick any emoji">${custom ? emoji : '😀'}</button></div>
+      <input id="emin" placeholder="Pick any emoji from your keyboard" autocomplete="off" style="display:none;font-size:22px;margin-top:10px"></div>
     <div class="field"><label>Color</label><div class="picks col2" id="co">${COLORS.map(c => `<button class="${c === color ? 'sel' : ''}" data-v="${c}" style="background:${c}"></button>`).join('')}</div></div>
     <button class="btn" id="ok">${okLabel}</button>
     ${s ? '<button class="btn danger" id="del" style="margin-top:10px">Delete section</button>' : ''}`, b => {
-    const pick = (id, set) => b.querySelectorAll(`#${id} button`).forEach(x => x.onclick = () => {
+    const pick = (id, set) => b.querySelectorAll(`#${id} button[data-v]`).forEach(x => x.onclick = () => {
       b.querySelectorAll(`#${id} button`).forEach(y => y.classList.remove('sel')); x.classList.add('sel'); set(x.dataset.v); });
     pick('em', v => emoji = v); pick('co', v => color = v);
+    const emx = $('#emx'), emin = $('#emin');
+    emx.onclick = () => { emin.style.display = 'block'; emin.value = ''; emin.focus(); };
+    emin.oninput = () => {
+      const m = EM_RE.exec(emin.value.trim());
+      if (!m) { emin.value = ''; return; }
+      emoji = m[0]; emin.value = emoji; emx.textContent = emoji;
+      b.querySelectorAll('#em button').forEach(y => y.classList.remove('sel')); emx.classList.add('sel');
+    };
     $('#ok').onclick = () => finish(onSave($('#name').value, emoji, color, parseCents($('#goal').value)));
     if (s) $('#del').onclick = () => openSheet(`<h2>Delete “${esc(s.name)}”?</h2>
       <p style="color:var(--muted);margin:0 0 16px;line-height:1.5">${s.balance > 0 ? `The ${fmt(s.balance)} inside will go back to your cash balance.` : 'This section is empty.'}</p>
