@@ -1,3 +1,5 @@
+<p align="center"><img src="icon-192.png" width="120" alt="Trackora icon"></p>
+
 # Trackora
 
 A simple, modern cash tracker that feels like a banking app. Add and remove cash, set money aside in your own custom sections, and move it around with a tap.
@@ -26,7 +28,9 @@ Money is stored as whole cents internally, so there are no floating-point roundi
 ## Project structure
 
 ```
-index.html   # the entire app: markup, styles and logic
+index.html            # the entire app: markup, styles and logic
+manifest.webmanifest  # home screen / install info
+*.png, favicon.ico    # app icon in all sizes
 README.md
 ```
 
